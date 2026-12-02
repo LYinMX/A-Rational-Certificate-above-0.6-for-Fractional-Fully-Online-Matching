@@ -1,0 +1,67 @@
+{
+  "title": "A Rational Certificate above 0.6 for Fractional Fully Online Matching",
+  "status": "verification draft",
+  "date": "2026-12-02",
+  "files": {
+    "artifact/audit_report.json": {
+      "bytes": 1038,
+      "sha256": "8d3b20d0278b15e581ec5f0c2f838945dfaa29fcba6ff751931ca47c67da0c4a"
+    },
+    "artifact/discover_certificate.py": {
+      "bytes": 3889,
+      "sha256": "4161521820fc0db88c39630962b5b80f35585ed455d58a701cd17a1b1aff6632"
+    },
+    "artifact/independent_audit.py": {
+      "bytes": 8616,
+      "sha256": "9f478ab369f2f77b0aec65c27665e9e123ca75bbe8df8ee5d7977ca81fc926c6"
+    },
+    "artifact/integer_report.json": {
+      "bytes": 624,
+      "sha256": "67e98952c3b713813051cfdaacaa71e2ce6ac77696e21d902c71052a7485fe6e"
+    },
+    "artifact/negative_controls.py": {
+      "bytes": 2445,
+      "sha256": "039a31a49abe53c2b337350d5b3d82e124229bdb4fecf8da6853f3c3d4e91374"
+    },
+    "artifact/negative_controls_report.json": {
+      "bytes": 1550,
+      "sha256": "cbde3ae0e0c6fd151c0f23de2a711a6712d99fd3ba018dd9ff7836ac4c7fc3b4"
+    },
+    "artifact/pricing_certificate.data.json": {
+      "bytes": 72102,
+      "sha256": "5e76e1e366837e0fdad358cf0c29cd0ca1e25c09b8490ad3408c617ca95f79fa"
+    },
+    "artifact/requirements_discovery.txt": {
+      "bytes": 87,
+      "sha256": "6be54eb3abd8d92369ca9316c9351d0f90a429cb5a107bcebdf7a4782e25b097"
+    },
+    "artifact/verify_certificate.py": {
+      "bytes": 4252,
+      "sha256": "35b1d2cc566f37c9281bb8dd436f5736861916a6d1195416da4dace5b55abb07"
+    },
+    "build_report.json": {
+      "bytes": 747,
+      "sha256": "3ffface9d434dafb2b78373bf5ece40805a64885154ee4584b69ab295c8d5f3e"
+    },
+    "manuscript.pdf": {
+      "bytes": 114544,
+      "sha256": "3a9423962785b947bc6a5a5ccaa47beeebf5c3b46f14f8a2caf9d4f5ebc90dbd"
+    },
+    "manuscript.tex": {
+      "bytes": 33589,
+      "sha256": "971651235b7c5b74c33a2cbbae0af91af411c3471d8ee2861f37e596b0d20edd"
+    },
+    "README.txt": {
+      "bytes": 4425,
+      "sha256": "dd001711a05b2da3777e91fc0e97452daf62027e28c94e6d8f706cde132e36ea"
+    },
+    "references.bib": {
+      "bytes": 2202,
+      "sha256": "741a3a6af93fe107be485832160d97a343c77d623c35a01a26dd0674a2c42a29"
+    },
+    "review_notes.txt": {
+      "bytes": 2489,
+      "sha256": "f8bf4a7277efbd81b8fd458a13f2e52e8622f62724127796694bf17c1c1bf1e7"
+    }
+  }
+}

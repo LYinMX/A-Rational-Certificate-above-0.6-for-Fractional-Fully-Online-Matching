@@ -1,0 +1,62 @@
+{
+  "verdict": "PASS",
+  "checks": 8,
+  "results": [
+    {
+      "case": "wrong_endpoint",
+      "verifier": "verify_certificate.py",
+      "optimized": false,
+      "verdict": "REJECTED",
+      "expected_reason": "endpoint failure"
+    },
+    {
+      "case": "wrong_endpoint",
+      "verifier": "verify_certificate.py",
+      "optimized": true,
+      "verdict": "REJECTED",
+      "expected_reason": "endpoint failure"
+    },
+    {
+      "case": "wrong_endpoint",
+      "verifier": "independent_audit.py",
+      "optimized": false,
+      "verdict": "REJECTED",
+      "expected_reason": "endpoint failure"
+    },
+    {
+      "case": "wrong_endpoint",
+      "verifier": "independent_audit.py",
+      "optimized": true,
+      "verdict": "REJECTED",
+      "expected_reason": "endpoint failure"
+    },
+    {
+      "case": "insufficient_linear",
+      "verifier": "verify_certificate.py",
+      "optimized": false,
+      "verdict": "REJECTED",
+      "expected_reason": "Phi1 failure"
+    },
+    {
+      "case": "insufficient_linear",
+      "verifier": "verify_certificate.py",
+      "optimized": true,
+      "verdict": "REJECTED",
+      "expected_reason": "Phi1 failure"
+    },
+    {
+      "case": "insufficient_linear",
+      "verifier": "independent_audit.py",
+      "optimized": false,
+      "verdict": "REJECTED",
+      "expected_reason": "Phi1 failure"
+    },
+    {
+      "case": "insufficient_linear",
+      "verifier": "independent_audit.py",
+      "optimized": true,
+      "verdict": "REJECTED",
+      "expected_reason": "Phi1 failure"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "verdict": "PASS",
+  "n": 80,
+  "table_denominator": 640000000000,
+  "target": "30003/50000",
+  "sha256": "5e76e1e366837e0fdad358cf0c29cd0ca1e25c09b8490ad3408c617ca95f79fa",
+  "phi1_count": 3401,
+  "psi_count": 187001,
+  "phi1_min_after_error": "30723145370127/51200000000000",
+  "phi1_argmin": [
+    1,
+    79
+  ],
+  "psi_min_after_error": "61446290738567/102400000000000",
+  "psi_argmin": [
+    2,
+    80,
+    0
+  ],
+  "proven_minimum": "61446290738567/102400000000000",
+  "margin_above_target": "146738567/102400000000000",
+  "row_min_increment": "400399/320000000000",
+  "diagonal_min_increment": "1001/800000000"
+}

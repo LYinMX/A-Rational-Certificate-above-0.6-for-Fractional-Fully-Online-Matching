@@ -1,0 +1,36 @@
+{
+  "pages": 12,
+  "pdf_author": "Anonymous",
+  "anonymous_sustech_on_first_page": true,
+  "exact_decimal_present": true,
+  "unresolved_reference_marks": false,
+  "blank_pages": [],
+  "page_text_lengths": [
+    2523,
+    3104,
+    2105,
+    2541,
+    1831,
+    2002,
+    2052,
+    2105,
+    1872,
+    2316,
+    2642,
+    2013
+  ],
+  "outside_page_characters": [],
+  "layout_or_reference_warnings": [],
+  "compiler": "Tectonic 0.17.0+20260731",
+  "verification_python": "3.12.16",
+  "render_tool": "pdftoppm",
+  "render_dpi": 120,
+  "all_12_pages_visually_reviewed": true,
+  "last_changed_pages_rechecked": [
+    11,
+    12
+  ],
+  "discovery_smoke_grid": 8,
+  "full_discovery_rerun_in_paper_preparation": false,
+  "source_date_epoch": 1796169600
+}

@@ -1,0 +1,850 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\hypersetup{pdftitle={A Rational Certificate above 0.6 for Fractional Fully Online Matching},
+pdfauthor={Anonymous},pdfsubject={Verification draft, SUSTech}}
+\setlist{itemsep=2pt,topsep=5pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ALG}{\operatorname{ALG}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\pos}[1]{\left[#1\right]_{+}}
+\newcommand{\mesh}{\mathcal{G}_n}
+\newcommand{\dom}{\mathcal{D}}
+\newcommand{\bdom}{\mathcal{B}}
+\newcommand{\target}{\frac{30003}{50000}}
+\newcommand{\certbound}{\frac{61446290738567}{102400000000000}}
+\title{A Rational Certificate above \(0.6\)\\
+for Fractional Fully Online Matching}
+\author{Anonymous\\SUSTech}
+\date{December 2, 2026\\[3pt]\small Draft for verification}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an explicit rational certificate for a deterministic fractional
+fully online matching algorithm with competitive ratio
+\(\Gamma=30003/50000=0.60006\) on general graphs. The algorithm belongs
+to the existing history-based eager water-filling family.
+Our analysis reduces its four-parameter dual constraint to the
+boundary on which two parameters sum to one. Interpolating along this
+boundary preserves their dependence and yields a sufficient finite
+system with 190,402 inequalities on an \(81\times81\) rational table.
+An analytic interpolation bound connects these inequalities to all
+continuous parameter values. Integer arithmetic certifies a lower bound of
+\(0.600061432993818359375\), after the interpolation losses.
+A second verifier uses rational integration and Bernstein coefficients
+to check the continuous interpolation error independently.
+The contribution is an explicit certificate and its boundary-based
+analysis, rather than a new algorithmic family. Earlier work already
+reported a numerical value above \(0.6\); we do not claim priority for
+crossing this threshold or determine the optimal competitive ratio.
+\end{abstract}
+
+\section{Introduction}
+In fully online matching, every vertex has an arrival and a deadline.
+An algorithm learns edges online and can increase an edge's matching
+fraction only while both endpoints are available. This setting permits
+decisions between arrival and departure and therefore differs from
+models that require a decision as soon as a vertex or edge arrives.
+We study unweighted general graphs with one unit of capacity per vertex
+and compare against the offline fractional optimum.
+
+The present paper focuses on a concrete question: can a finite table
+specifying a history-dependent price function certify a competitive
+ratio strictly above \(3/5\), with all numerical and interpolation errors
+accounted for? We provide such a table and a self-contained argument
+connecting it to an online algorithm.
+
+\begin{theorem}\label{thm:main}
+In the fully online model of Section~\ref{sec:model}, the deterministic
+fractional algorithm specified in Section~\ref{sec:algorithm} by the
+accompanying rational table satisfies
+\[
+       \ALG(I)\ \geq\ \Gamma\,\OPT(I)
+       \quad\text{for every finite input }I,
+       \qquad \Gamma=\target=0.60006.
+\]
+The verified sufficient conditions in fact give the lower bound
+\[
+       B=\certbound
+        =0.600061432993818359375>\Gamma.
+\]
+The algorithm and the theorem use exact real arithmetic; certificate
+verification uses only integers and rational numbers.
+\end{theorem}
+
+The rational table has \(81^2=6{,}561\) entries with common denominator
+\(640{,}000{,}000{,}000\). The table is part of the theorem's specification;
+Section~\ref{sec:certificate} identifies its exact file and digest.
+No optimization solver is invoked when verifying the certificate or
+when executing the specified online algorithm.
+
+\paragraph{Context and scope of the comparison.}
+The natural water-filling algorithm attains \(2-\sqrt{2}\) in this
+model~\cite{HPTTWZ19}. Eager matching improves the guarantee to
+\(0.592\)~\cite{HTWZ20}. On the impossibility side, Eckl et
+al.~\cite{EKLS21} obtained \(0.6297\).
+The combined account of Huang et al.~\cite{HTWZ26} states a
+\(0.599\) algorithm and a \(0.6132\) upper bound; its revised finite
+LP reports \(0.5997\). However, the earlier preprint of Tang and
+Zhang~\cite{TZ22} states \(0.6\), and its Appendix~A reports an
+LP objective strictly above \(0.6\), without the additional digits
+needed to compare it with \(0.60006\). A 2024 survey also lists
+\(0.6\)~\cite{HTW24}.
+
+Consequently, numerical comparison with the 2026 account alone does
+not establish priority over the earlier work. The EC~2024 publication
+record is available~\cite{TZ24}, but its publisher version and the
+original \(n=100\) solution were not available for the present
+comparison. We make no claim that an earlier theorem was withdrawn
+or that this is the first guarantee above \(0.6\).
+
+\paragraph{Technical content.}
+We retain the history-based pricing framework of
+Tang and Zhang~\cite{TZ22} and Huang et al.~\cite{HTWZ26}.
+Our main analytic device is an exact reduction of the four-variable
+constraint to a three-variable boundary. The two coupled coordinates
+are then interpolated together. This avoids requiring independent
+rounding of a relation that is known to hold with equality at a
+worst-case point. We give finite event updates, prove the relevant
+dual inequalities, bound interpolation errors on the entire square,
+and provide two executable exact checks.
+
+\section{Model and linear programs}\label{sec:model}
+Let \(G=(V,E)\) be a finite undirected graph without loops.
+The input is an ordered sequence of arrival and deadline events.
+Each vertex arrives before its deadline. When a vertex arrives, its
+edges to previously arrived vertices are revealed. Every edge has
+overlapping endpoint availability: both endpoints have arrived
+before the earlier endpoint is removed. At a deadline the algorithm
+receives its last opportunity to match that vertex.
+The algorithm below requires no advance knowledge of future
+vertices, edges, or deadlines.
+
+The event sequence resolves ties. Equivalently, for closed time
+windows with simultaneous timestamps, process arrivals before
+deadlines at that timestamp and break remaining ties consistently.
+All references to an earlier arrival or deadline use this order.
+
+For an edge \(e\), its matching fraction \(x_e\) starts at zero,
+can only increase, and may increase only while both endpoints
+are available. The load of vertex \(v\) is
+\[
+                 x_v=\sum_{e\ni v}x_e\leq 1.
+\]
+The objective is \(\ALG=\sum_{e\in E}x_e\), with departed vertices'
+past matching fractions retained in this sum.
+
+The benchmark is the degree-constrained fractional matching LP:
+\begin{equation}\label{eq:lp}
+\begin{array}{ll@{\qquad}ll}
+\text{maximize}&\displaystyle\sum_{e\in E}x_e&
+\text{minimize}&\displaystyle\sum_{v\in V}y_v\\[3pt]
+\text{subject to}&\displaystyle\sum_{e\ni v}x_e\leq1\ (v\in V)&
+\text{subject to}&y_u+y_v\geq1\ (uv\in E),\\
+&x_e\geq0\ (e\in E)&&y_v\geq0\ (v\in V).
+\end{array}
+\end{equation}
+We denote its optimum by \(\OPT\). There are no odd-set inequalities:
+the benchmark and the output are fractional matchings, including
+on nonbipartite graphs. An offline solution of this LP can be
+realized by allocating each edge's prescribed fraction when its
+later endpoint arrives.
+
+We use nonnegative accounts \(\alpha_v\) for which
+\(\sum_v\alpha_v=\ALG\).
+If \(\alpha_u+\alpha_v\geq\gamma\) for every edge, weak duality in
+\eqref{eq:lp} gives \(\ALG\geq\gamma\OPT\).
+These accounts are an analysis device and need not be maintained
+by the algorithm.
+
+\section{An event-defined pricing algorithm}\label{sec:algorithm}
+\subsection{Admissible tables and inverse prices}
+For the moment, let \(h:[0,1]^2\to[0,1]\) be continuous and
+piecewise bilinear on a finite uniform grid.
+Assume
+\begin{equation}\label{eq:admissible}
+\begin{gathered}
+ h(t,0)=0,\quad h(t,1)=1,\quad
+ s\mapsto h(t,s)\text{ is strictly increasing},\\
+ d(t):=h(t,t)\text{ is strictly increasing}.
+\end{gathered}
+\end{equation}
+Both each row and the diagonal are continuous bijections of the
+unit interval. Set \(f=d^{-1}\). For \(0\leq a\leq x\leq1\),
+define the price \(g(a,x)\) by
+\begin{equation}\label{eq:inverse}
+          h(f(a),g(a,x))=x.
+\end{equation}
+The inverse is unique, continuous in its arguments, and strictly
+increasing in \(x\). In particular,
+\[
+              g(a,a)=f(a),\qquad g(a,1)=1.
+\]
+For joint continuity, take any convergent parameter sequence.
+Every subsequential limit of the inverse values solves the
+limiting equation by continuity of \(h\); uniqueness identifies
+that limit. Compactness then gives convergence of the full
+sequence.
+
+Each vertex \(v\) records a history \(a_v\), its load immediately
+after its own arrival event. Until its deadline, the vertex
+can subsequently receive only passive load, so \(x_v\geq a_v\).
+Its price is \(g(a_v,x_v)\).
+
+\subsection{Finite water-level updates}
+Consider an event whose active vertex is \(u\).
+Let \(N\) be its currently available neighbors, all of whose
+arrival events have already been processed.
+Write \(b_v\) for a neighbor's load at the start of this event.
+Define, for \(0\leq\lambda\leq1\),
+\begin{equation}\label{eq:water}
+ W_v(\lambda)=\pos{h(f(a_v),\lambda)-b_v},
+       \qquad W(\lambda)=\sum_{v\in N}W_v(\lambda).
+\end{equation}
+Here \([q]_+=\max\{q,0\}\). These functions use only current
+information.
+
+\paragraph{Arrival of \(u\).}
+The new vertex initially has zero load. Let \(m\in[0,1]\)
+be the unique solution of
+\begin{equation}\label{eq:arrival}
+                    m=W(1-f(m)).
+\end{equation}
+Set \(\lambda=1-f(m)\), increase \(x_{uv}\) by
+\(W_v(\lambda)\) for each \(v\in N\), and record \(a_u=m\).
+
+\paragraph{Deadline of \(u\).}
+Let \(b_u\) be its current load and set
+\[
+             M=\min\left\{1-b_u,\ \sum_{v\in N}(1-b_v)\right\}.
+\]
+If \(M=0\), make no update. Otherwise take the unique
+\(\lambda\in[0,1]\) satisfying \(W(\lambda)=M\) and increase
+\(x_{uv}\) by \(W_v(\lambda)\) for each neighbor.
+Then remove \(u\) from availability.
+
+\begin{lemma}\label{lem:well-defined}
+The event updates exist, are unique, and define a feasible
+deterministic online fractional matching algorithm.
+\end{lemma}
+\begin{proof}
+Every \(W_v\) is continuous and nondecreasing,
+\(W_v(0)=0\), and \(W_v(1)=1-b_v\).
+The function \(m-W(1-f(m))\) is continuous and strictly
+increasing. It is nonpositive at zero and equals one at one,
+so \eqref{eq:arrival} has exactly one solution.
+For a deadline with \(M>0\), we have \(0<M\leq W(1)\).
+Moreover, once \(W\) becomes positive, it is strictly
+increasing: at least one positive summand comes from a
+strictly increasing row of \(h\) and remains positive.
+This proves the existence and uniqueness of its positive-level
+inverse.
+Each increment lies in \([0,1-b_v]\). Its sum is \(m\leq1\)
+at an arrival or \(M\leq1-b_u\) at a deadline.
+Thus both endpoint capacities hold, all updates are irreversible,
+and all updated endpoints are available.
+\end{proof}
+
+\begin{remark}[Arithmetic model]\label{rem:arithmetic}
+These definitions do not require an infinitesimal tie-breaking
+convention. They also have finite descriptions.
+At an arrival one can equivalently solve
+\(d(1-\lambda)=W(\lambda)\).
+The left side is piecewise quadratic and the right side piecewise
+linear. A deadline uses only a piecewise linear inverse.
+Thus, given exact current states, the updates can be found by
+finite piecewise algebraic computations.
+We do not assert a polynomial bit-complexity bound for the
+evolving exact states, or a competitive guarantee for an
+uncertified floating-point implementation.
+\end{remark}
+
+\section{Dual sufficient conditions}\label{sec:dual}
+This section derives the factor-revealing inequalities used
+by the certificate, within the established history-pricing
+framework~\cite{TZ22,HTWZ26}. We give the derivation directly
+for the finite updates above.
+
+\subsection{Accounts at arrivals and deadlines}
+In an event of \(u\), let \(\delta_v=W_v(\lambda)\).
+Give a passive neighbor \(v\) the increment
+\[
+       I_v=\int_{b_v}^{b_v+\delta_v}g(a_v,x)\dd x
+\]
+and give \(u\) the increment
+\(\sum_{v\in N}(\delta_v-I_v)\).
+All these increments are nonnegative, and their total is
+\(\sum_v\delta_v\), exactly the increase in the matching
+objective. Hence \(\sum_v\alpha_v=\ALG\) throughout.
+
+If \(\delta_v>0\), its final price equals \(\lambda\);
+if \(\delta_v=0\), its price is at least \(\lambda\).
+Every positively allocated neighbor has price at most
+\(\lambda\) throughout its increment.
+At an arrival this gives
+\begin{equation}\label{eq:arrivalgain}
+       \Delta\alpha_u\geq m(1-\lambda)=m f(m).
+\end{equation}
+For every available neighbor \(v\), whether or not it
+receives load, we also obtain
+\begin{equation}\label{eq:stop}
+       f(a_u)+g(a_v,x_v^{\mathrm{after}})\geq1.
+\end{equation}
+
+Fix an edge \(uv\), with \(u\) the endpoint whose deadline
+comes first. Let \(p_u\) be its load just before that event
+and \(p_v\) the load of \(v\) just after it.
+If \(p_v<1\), the deadline must saturate \(u\), since otherwise
+it would exhaust every available neighbor. The total increase
+of \(u\)'s load is then \(1-p_u\).
+All positively allocated neighbors have final price at most
+\(g(a_v,p_v)\), since this is either the common water level
+or the higher price of an unallocated neighbor. Thus
+\begin{equation}\label{eq:deadlinegain}
+       \Delta\alpha_u\geq
+              (1-p_u)(1-g(a_v,p_v)).
+\end{equation}
+If \(p_v=1\), the right side is zero and the same inequality
+follows from nonnegativity, without requiring \(u\) to saturate.
+
+Before this deadline, each endpoint has performed its own
+arrival update but no other active update.
+Combining \eqref{eq:arrivalgain}, passive increments, and
+\eqref{eq:deadlinegain} gives
+\begin{align}
+ \alpha_u+\alpha_v\ \geq\
+ &a_u f(a_u)+\int_{a_u}^{p_u}g(a_u,x)\dd x
+   +a_v f(a_v)+\int_{a_v}^{p_v}g(a_v,x)\dd x \notag\\
+ &+(1-p_u)(1-g(a_v,p_v)).
+ \label{eq:edgegain}
+\end{align}
+The accounts in this inequality are taken just after \(u\)'s
+deadline; subsequent increments are nonnegative.
+
+\subsection{The functions \(H,\Phi_1,\Phi_2\)}
+Define on the whole unit square, using signed integrals if
+\(t>s\),
+\begin{equation}\label{eq:H}
+             H(t,s)=s h(t,s)-\int_t^s h(t,y)\dd y.
+\end{equation}
+Also set
+\begin{align}
+       \Phi_1(t,s)&=H(t,s)+1-s, \label{eq:phi1}\\
+       \Phi_2(t,s,r,z)&=H(t,s)+H(r,z)
+                         +(1-h(t,s))(1-z). \label{eq:phi2}
+\end{align}
+Let
+\[
+ \dom=\{(t,s,r,z)\in[0,1]^4:t\leq s,\ 1-s\leq r\leq z\}.
+\]
+
+\begin{proposition}\label{prop:dual}
+Let \(\gamma>0\). Suppose an admissible \(h\) satisfies
+\begin{align}
+       \Phi_1(t,s)&\geq\gamma &&(0\leq t\leq s\leq1),
+                         \label{eq:continuous1}\\
+       \Phi_2(t,s,r,z)&\geq\gamma &&((t,s,r,z)\in\dom).
+                         \label{eq:continuous2}
+\end{align}
+Then its event-defined algorithm is \(\gamma\)-competitive.
+\end{proposition}
+\begin{proof}
+For an endpoint \(w\), put
+\(\tau_w=f(a_w)\) and \(\theta_w=g(a_w,p_w)\).
+The inverse-function area identity gives
+\begin{equation}\label{eq:area}
+\begin{split}
+ a_w f(a_w)+\int_{a_w}^{p_w}g(a_w,x)\dd x
+      &=p_w\theta_w-\int_{\tau_w}^{\theta_w}h(\tau_w,y)\dd y\\
+      &=H(\tau_w,\theta_w).
+\end{split}
+\end{equation}
+Here \(h(\tau_w,\theta_w)=p_w\) and
+\(h(\tau_w,\tau_w)=a_w\). The identity follows by partitioning
+the rectangle between two points of the graph of a continuous
+strictly increasing function and its inverse.
+
+If \(u\) arrives before \(v\), apply \eqref{eq:stop} when \(v\)
+arrives. The price of \(u\) can only increase before its deadline,
+so \(\tau_v+\theta_u\geq1\).
+Substituting \eqref{eq:area} into \eqref{eq:edgegain} yields
+\(\Phi_2(\tau_u,\theta_u,\tau_v,\theta_v)\).
+These four arguments belong to \(\dom\), giving the desired
+lower bound.
+
+If \(v\) arrives before \(u\), the same reasoning gives
+\(\tau_u+\theta_v\geq1\).
+Put \(c=1-\theta_v\). The terms involving \(u\) in
+\eqref{eq:edgegain} are exactly
+\[
+ c+a_u(f(a_u)-c)+\int_{a_u}^{p_u}(g(a_u,x)-c)\dd x.
+\]
+Since \(g(a_u,x)\geq f(a_u)=\tau_u\geq c\), this expression
+is at least \(c\). The remaining terms give
+\(\Phi_1(\tau_v,\theta_v)\geq\gamma\).
+Thus every edge has account sum at least \(\gamma\) after
+its earlier deadline. This persists to the end, when
+\(\alpha/\gamma\) is a feasible dual of \eqref{eq:lp}.
+Weak duality completes the proof.
+\end{proof}
+
+\section{Reduction to a coupled boundary}\label{sec:boundary}
+Set
+\begin{equation}\label{eq:psi}
+ \Psi(t,s,z)=\Phi_2(t,s,1-s,z),\qquad
+ \bdom=\{(t,s,z)\in[0,1]^3:t\leq s,\ s+z\geq1\}.
+\end{equation}
+
+\begin{lemma}[Boundary reduction]\label{lem:boundary}
+For every admissible piecewise bilinear \(h\),
+\[
+          \min_{\dom}\Phi_2=\min_{\bdom}\Psi.
+\]
+More explicitly, for \((t,s,r,z)\in\dom\), let
+\(s_*=1-r\) and \(t_*=\min\{t,1-r\}\). Then
+\begin{equation}\label{eq:reducedpoint}
+       \Phi_2(t,s,r,z)\geq \Phi_2(t_*,s_*,r,z).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix \(t,r,z\). On each differentiable segment in \(s\),
+\[
+ \frac{\partial H(t,s)}{\partial s}
+       =s\,\frac{\partial h(t,s)}{\partial s},\qquad
+ \frac{\partial\Phi_2(t,s,r,z)}{\partial s}
+       =(s+z-1)\frac{\partial h(t,s)}{\partial s}\geq0.
+\]
+The last inequality holds while \(s\geq1-r\), because
+\(z\geq r\), and the row of \(h\) is increasing.
+Continuity and piecewise absolute continuity extend the
+monotonicity across grid knots. Decreasing \(s\) to
+\(\max\{t,1-r\}\) therefore does not increase the value.
+If \(t\leq1-r\), this is the required point.
+Otherwise we have reached \(s=t\). Using \(H(t,t)=t h(t,t)\),
+the terms depending on \(t\) at that point become
+\[
+                 (t+z-1)h(t,t)+(1-z).
+\]
+On \(t\geq1-r\), both factors in the product are nonnegative
+and nondecreasing. Decreasing \(t\) and \(s=t\) together
+to \(1-r\) again does not increase the value.
+This proves \eqref{eq:reducedpoint}. The reverse inequality
+between minima follows because the boundary is a subset
+of \(\dom\).
+\end{proof}
+
+The reduction is an identity for the continuous domains.
+Its validity does not depend on an optimizer, grid sampling,
+or an empirical set of active constraints.
+
+\section{Interpolation and a finite certificate theorem}\label{sec:interpolation}
+\subsection{Structural inequalities on the table}
+Let \(n\geq1\), \(\mesh=\{0,1/n,\ldots,1\}\), and
+\(q_{ij}=h(i/n,j/n)\). Construct \(h\) by bilinear
+interpolation. We impose
+\begin{align}
+  &0\leq q_{ij}\leq1,\quad q_{i0}=0,\quad q_{in}=1,
+                 &&0\leq i,j\leq n, \label{eq:endpoints}\\
+  &0<q_{i,j+1}-q_{ij}\leq4/n,
+                 &&0\leq i\leq n,\ 0\leq j<n, \label{eq:rows}\\
+  &q_{i+1,j}-q_{ij}\leq4/n,
+                 &&0\leq i<n,\ 0\leq j\leq n, \label{eq:columns}\\
+  &q_{i,i+1}+q_{i+1,i}-2q_{ii}>0,
+                 &&0\leq i<n, \label{eq:diag1}\\
+  &2q_{i+1,i+1}-q_{i,i+1}-q_{i+1,i}>0,
+                 &&0\leq i<n. \label{eq:diag2}
+\end{align}
+The first-coordinate bound \eqref{eq:columns} is one-sided;
+no monotonicity in that coordinate is assumed.
+
+\begin{lemma}\label{lem:admissible}
+Conditions \eqref{eq:endpoints}--\eqref{eq:diag2} make \(h\)
+admissible.
+\end{lemma}
+\begin{proof}
+Bilinear interpolation preserves the range and the boundary
+values. Row slopes are convex combinations of strictly positive
+grid-row slopes. On a diagonal cell, write
+\(a=q_{ii}, b=q_{i,i+1}, c=q_{i+1,i}, d=q_{i+1,i+1}\).
+The diagonal value at local coordinate \(w\) is
+\[
+           (1-w)^2a+w(1-w)(b+c)+w^2d.
+\]
+Its derivative with respect to \(w\) is
+\[
+           (1-w)(b+c-2a)+w(2d-b-c)>0.
+\]
+The diagonal is therefore strictly increasing throughout
+every cell, not merely at its grid points.
+\end{proof}
+
+\subsection{A uniform error bound for \(H\)}
+For a grid-defined function \(F\), write \(\widetilde F\)
+for the tensor-product interpolant of its values at grid
+corners. In particular, \(\widetilde H\) is constructed from
+the values of \eqref{eq:H}, not by substituting an interpolated
+integral with a new integration rule.
+
+\begin{lemma}\label{lem:Herror}
+Under \eqref{eq:rows} and \eqref{eq:columns}, for every
+\((t,s)\in[0,1]^2\),
+\begin{equation}\label{eq:Herror}
+               H(t,s)\geq\widetilde H(t,s)-2/n^2.
+\end{equation}
+The assertion also holds when \(t>s\).
+\end{lemma}
+\begin{proof}
+Put \(\Delta=1/n\). First fix a grid row \(a\), let
+\(s=c+v\Delta\), and interpolate in the second coordinate.
+As \(h(a,\cdot)\) is affine on \([c,c+\Delta]\), direct
+integration gives the error
+\begin{align*}
+ &H(a,s)-\bigl((1-v)H(a,c)+vH(a,c+\Delta)\bigr)\\
+ &\qquad=-\frac{\Delta}{2}v(1-v)
+               \bigl(h(a,c+\Delta)-h(a,c)\bigr)
+ \geq-\frac{\Delta^2}{2}.
+\end{align*}
+Next take adjacent rows \(a,b=a+\Delta\) and \(t=a+w\Delta\).
+The terms \(s h(t,s)-\int_0^s h(t,y)\dd y\) are affine in
+\(t\) within this strip. The discrepancy in the remaining
+term \(\int_0^t h(t,y)\dd y\) is
+\begin{align*}
+ E_t
+ &=H(t,s)-(1-w)H(a,s)-wH(b,s)\\
+ &=(1-w)\int_a^t h(a,y)\dd y-w\int_t^b h(b,y)\dd y\\
+ &=\frac{\Delta}{2}w(1-w)
+           \bigl(h(a,a)+h(a,t)-h(b,t)-h(b,b)\bigr).
+\end{align*}
+The one-sided first-coordinate bound, extended linearly
+in the second coordinate, gives
+\(h(b,t)-h(a,t)\leq4\Delta\).
+Also \(h(b,b)-h(a,a)\leq8\Delta\), by one row step and
+one first-coordinate step. Hence the bracket is at least
+\(-12\Delta\), and \(E_t\geq-3\Delta^2/2\).
+Adding the first-coordinate discrepancy and the convex
+combination of the two row discrepancies proves
+\eqref{eq:Herror}. Prefix integrals were used throughout,
+so the calculation does not require \(t\leq s\).
+\end{proof}
+
+\begin{lemma}\label{lem:psierror}
+On the square and cube, respectively,
+\[
+       \Phi_1\geq\widetilde\Phi_1-2/n^2,\qquad
+       \Psi\geq\widetilde\Psi-4/n^2.
+\]
+\end{lemma}
+\begin{proof}
+The first claim follows from \eqref{eq:Herror}, since
+\(1-s\) is affine. In \(\Psi\), the two \(H\) terms each
+lose at most \(2/n^2\). Reflection \(s\mapsto1-s\)
+maps the uniform grid to itself and exchanges the local
+interpolation weights. Thus \(\widetilde H(1-s,z)\) is
+bilinear in \(s,z\) on each box.
+Finally, \((1-h(t,s))(1-z)\) is multi-affine in \(t,s,z\)
+and is reproduced exactly by interpolation.
+\end{proof}
+
+In particular, \(s\) and \(r=1-s\) have not been treated
+as independent interpolation coordinates. This dependence
+is the reason to perform the boundary reduction first.
+
+\subsection{Covering the feasible domains}
+Define the finite index sets
+\begin{align*}
+ \mathcal I_1&=\{(i,j):0\leq i,j\leq n,\ i\leq j+1\},\\
+ \mathcal I_2&=\{(i,j,\ell):0\leq i,j,\ell\leq n,\
+                              i\leq j+1,\ j+\ell\geq n-1\}.
+\end{align*}
+These contain a one-cell extension beyond the corresponding
+continuous feasible sets.
+
+\begin{theorem}[Finite certificate]\label{thm:finite}
+Let \(\gamma>0\). Suppose a table satisfies
+\eqref{eq:endpoints}--\eqref{eq:diag2},
+and the exact values obtained by integrating its interpolant obey
+\begin{align}
+ \Phi_1(i/n,j/n)-2/n^2&\geq\gamma
+                       &&((i,j)\in\mathcal I_1),\label{eq:grid1}\\
+ \Psi(i/n,j/n,\ell/n)-4/n^2&\geq\gamma
+                       &&((i,j,\ell)\in\mathcal I_2).\label{eq:grid2}
+\end{align}
+Then the associated event-defined algorithm is
+\(\gamma\)-competitive on general graphs.
+\end{theorem}
+\begin{proof}
+Take \(t\leq s\). Every interpolation corner with nonzero
+weight has indices satisfying
+\[
+                 i\leq\lceil nt\rceil
+                    \leq\lfloor ns\rfloor+1\leq j+1.
+\]
+For \(s+z\geq1\), its corners also satisfy
+\[
+        j+\ell\geq\lfloor ns\rfloor+\lfloor nz\rfloor
+                    \geq n-1.
+\]
+At grid boundaries use degenerate interpolation, or discard
+zero-weight corners.
+Therefore \eqref{eq:grid1} bounds every corner participating
+in \(\widetilde\Phi_1\) on its feasible domain; the convex
+combination and Lemma~\ref{lem:psierror} give
+\eqref{eq:continuous1}. The same argument using
+\(\mathcal I_2\) gives \(\Psi\geq\gamma\) on \(\bdom\).
+Lemma~\ref{lem:boundary} gives \eqref{eq:continuous2},
+and Proposition~\ref{prop:dual} concludes.
+\end{proof}
+
+\section{The rational certificate}\label{sec:certificate}
+\subsection{Data and exact arithmetic}
+Set \(n=80\) and \(D=640{,}000{,}000{,}000\).
+The file \path{artifact/pricing_certificate.data.json}
+contains \(D\) and an \((n+1)\times(n+1)\) integer matrix
+\(A=(A_{ij})\), defining \(q_{ij}=A_{ij}/D\).
+The SHA-256 digest of the distributed file is
+\begin{center}\small\ttfamily
+5e76e1e366837e0fdad358cf0c29cd0ca1e\\
+25c09b8490ad3408c617ca95f79fa
+\end{center}
+The line break is for display only. The data file, rather
+than a decimal rendering of the entries, specifies \(h\).
+
+Here is a direct integer formula for every required integral.
+Let
+\[
+ P_{i0}=0,\qquad
+ P_{ij}=\sum_{k=0}^{j-1}(A_{ik}+A_{i,k+1}),\qquad
+ Q_{ij}=2jA_{ij}-(P_{ij}-P_{ii}).
+\]
+The trapezoidal formula is exact for an affine row segment,
+including the signed-integral case, so
+\begin{equation}\label{eq:integerH}
+                 H(i/n,j/n)=\frac{Q_{ij}}{2nD}.
+\end{equation}
+Because \(D\) is divisible by \(n\), the corrected
+numerators in \eqref{eq:grid1}--\eqref{eq:grid2} are integers:
+\begin{align}
+ N^{(1)}_{ij}
+   &=Q_{ij}+2(n-j)D-\frac{4D}{n},\label{eq:N1}\\
+ N^{(2)}_{ij\ell}
+   &=Q_{ij}+Q_{n-j,\ell}
+          +2(n-\ell)(D-A_{ij})-\frac{8D}{n}.\label{eq:N2}
+\end{align}
+Each is compared with \(\Gamma\) by multiplying through by
+the positive integer \(50000(2nD)\). No tolerance or rounded
+decimal is involved.
+
+\subsection{Verified values}
+The exact checks give the following quantities.
+Locations are zero-based grid indices.
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Family & Number of inequalities & Minimum location\\
+\midrule
+\(\Phi_1-2/n^2\) & \(3{,}401\) & \((1,79)\)\\
+\(\Psi-4/n^2\) & \(187{,}001\) & \((2,80,0)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Their respective minima are
+\begin{align*}
+ B_1&=\frac{30723145370127}{51200000000000},\\
+ B_2&=\frac{61446290738567}{102400000000000}.
+\end{align*}
+Thus \(B=\min\{B_1,B_2\}=B_2\), and
+\begin{equation}\label{eq:margin}
+              B-\Gamma
+                 =\frac{146738567}{102400000000000}>0.
+\end{equation}
+The minimum row increment is
+\(400399/320000000000>0\).
+The minimum of the two diagonal derivative expressions
+in \eqref{eq:diag1}--\eqref{eq:diag2} is
+\(1001/800000000>0\).
+The remaining endpoint, range, and one-sided bounds
+also hold exactly.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The distributed integer table satisfies the structural
+conditions and \eqref{eq:grid1}--\eqref{eq:grid2} with
+\(\gamma=B\), as checked by the explicit arithmetic
+\eqref{eq:integerH}--\eqref{eq:N2} and the supplied programs.
+Theorem~\ref{thm:finite} gives the guarantee \(B\);
+\eqref{eq:margin} implies the stated target \(\Gamma\).
+\end{proof}
+
+\subsection{Discovery versus certification}
+The table was discovered by maximizing \(\gamma\) in a
+floating-point LP using the boundary constraints.
+Its structural constraints used a positive lower row and
+diagonal increment \(\varepsilon/n\), with
+\(\varepsilon=10^{-4}\). The reported discovery objective
+was approximately \(0.6000614430317334\).
+This numerical objective is not used in the proof.
+If \(h^{\mathrm{LP}}_{ij}\) is the candidate grid, the
+rounding procedure used
+\[
+ A_{ij}=\operatorname{round}\!\left(
+       D\left((1-10^{-7})h^{\mathrm{LP}}_{ij}
+                          +10^{-7}\frac{j}{n}\right)\right).
+\]
+The tiny mixture supplies structural slack before rounding.
+No assertion that rounding automatically preserves
+feasibility is needed: the resulting table is checked afresh.
+The artifact includes optional discovery code, but
+re-solving the LP is neither necessary nor sufficient
+for certificate verification. Different solver versions
+can return different optimal tables.
+
+\section{Independent computational checks}\label{sec:checks}
+The compact verifier \path{artifact/verify_certificate.py}
+implements \eqref{eq:integerH}--\eqref{eq:N2} using unbounded
+Python integers.
+The second implementation,
+\path{artifact/independent_audit.py}, imports neither that
+verifier nor the LP code. It integrates each affine row
+segment with \texttt{fractions.Fraction}, recomputes every
+finite constraint, and performs the two additional checks
+below. Both use explicit failures rather than relying on
+Python \texttt{assert}, so optimization mode does not
+disable validation.
+
+\subsection{Polynomial certification of the interpolation error}
+For each cell, substitute \(t=(i+u)/n\) and \(s=(j+v)/n\).
+Direct integration yields the polynomial
+\[
+ R_{ij}(u,v)=H(t,s)-\widetilde H(t,s)+2/n^2,
+                         \qquad 0\leq u,v\leq1.
+\]
+Its coordinate degrees are at most \(3\) and \(2\).
+The second verifier computes its rational power-basis
+coefficients independently from row primitives and changes
+to the tensor-product Bernstein basis
+\[
+ B_{k,3}(u)B_{\ell,2}(v),\qquad
+ B_{k,m}(u)=\binom{m}{k}u^k(1-u)^{m-k}.
+\]
+If \(R(u,v)=\sum c_{ab}u^av^b\), the coefficient at
+\((k,\ell)\) in this basis is
+\begin{equation}\label{eq:bernstein}
+ \beta_{k\ell}
+ =\sum_{\substack{a\leq k\\b\leq\ell}}
+     c_{ab}\frac{\binom{k}{a}}{\binom{3}{a}}
+             \frac{\binom{\ell}{b}}{\binom{2}{b}}.
+\end{equation}
+The basis functions are nonnegative and sum to one, so
+nonnegative coefficients certify \(R\geq0\) on the
+entire cell.
+All \(6{,}400\) cells pass without subdivision.
+The minimum coefficient over the \(76{,}800\)
+Bernstein coefficients is exactly
+\[
+                    \frac{8000003}{153600000000}>0.
+\]
+This is a second verification of the continuous error
+bound for this particular table. The analytic proof of
+Lemma~\ref{lem:Herror} remains available independently
+of this computation.
+
+\subsection{Boundary and rejection checks}
+The second verifier also enumerates all \(5{,}604{,}741\)
+original feasible four-parameter grid tuples and checks
+\eqref{eq:reducedpoint}. Their minimum uncorrected
+\(\Phi_2\) value is
+\[
+                    \frac{61510290738567}{102400000000000}.
+\]
+This enumeration is a diagnostic cross-check; it does
+not replace the continuous proof of
+Lemma~\ref{lem:boundary}.
+Two negative controls are distributed with the artifact.
+One corrupts an endpoint value and must fail a structural
+check. The other substitutes \(h(t,s)=s\), which satisfies
+the structural conditions but fails the target performance
+inequalities. Both verifiers reject both controls,
+including under \texttt{python -O}.
+Successful checks do not constitute a proof of the
+verifier implementations themselves.
+
+\section{Discussion}
+The boundary reduction permits a three-dimensional
+certificate while preserving the relation \(r=1-s\)
+through interpolation. The accompanying table then
+provides a concrete guarantee slightly above \(3/5\).
+The result retains the existing history-pricing algorithm
+family and does not settle the optimal competitive ratio.
+
+Several questions remain. A tighter analytic interpolation
+bound or a different certificate representation could
+improve the guaranteed ratio. The finite LP optimum does
+not identify the optimum of the continuous pricing family,
+much less of all fully online algorithms. Separately,
+comparison with the original numerical solution underlying
+the earlier \(0.6\) statement is needed before asserting
+a new historical record.
+
+\appendix
+\section{Reproduction instructions}\label{app:reproduce}
+The artifact requires Python 3.10 or later for verification;
+only its standard library is used. From the directory
+containing this manuscript, run
+\begin{verbatim}
+python artifact/verify_certificate.py
+python artifact/independent_audit.py --report audit.json
+python artifact/negative_controls.py
+\end{verbatim}
+The first command checks the table and all finite
+inequalities. The second additionally checks the
+Bernstein coefficients and original grid tuples.
+The third verifies rejection of invalid controls.
+The data digest printed by the first two commands should
+match Section~\ref{sec:certificate}.
+
+To test discovery, install NumPy and SciPy and run
+\begin{verbatim}
+python artifact/discover_certificate.py --n 80 --out candidate.json
+\end{verbatim}
+This optional command may take substantially longer.
+Any resulting candidate must be validated separately;
+the published table is the fixed witness for the theorem.
+The included report records the witness verification,
+not a claim that every discovery run reproduces identical
+bytes.
+
+The paper can be built with \texttt{tectonic manuscript.tex}
+or a standard \texttt{pdflatex}, \texttt{bibtex},
+\texttt{pdflatex}, \texttt{pdflatex} sequence.
+The distributed \path{README.txt} gives platform-neutral
+instructions and the roles of all files.
+
+\paragraph{Verification status and preparation.}
+This is a verification draft prepared with AI assistance.
+The derivations and the second code implementation were
+rechecked within the same assistant session; the word
+\emph{independent} describes the implementation and arithmetic
+route, not external peer review.
+The argument has not been checked in a formal proof
+assistant. Author approval and external review remain
+separate from the reported exact arithmetic checks.
+
+\begingroup
+\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}

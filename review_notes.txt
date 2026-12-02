@@ -1,0 +1,52 @@
+Review guide
+============
+Draft: A Rational Certificate above 0.6 for Fractional Fully Online Matching
+Author: Anonymous
+Affiliation: SUSTech
+Date: 2026-12-02
+
+The main statement is Theorem 1.1. The proof depends on:
+  Section 3: unique finite water-level updates and their feasibility;
+  Section 4: two arrival orders and the dual sufficient conditions;
+  Section 5: the continuous boundary reduction;
+  Section 6: interpolation error and corner coverage;
+  Section 7: the rational witness and exact finite checks.
+Section 8 supplies independent computational cross-checks.
+
+Points that particularly merit review:
+  1. The benchmark is the degree-constrained fractional matching LP.
+     It is not the integral matching polytope on general graphs.
+  2. An edge is usable only while both endpoints are available. Event ties
+     are resolved consistently, and no unknown deadline is consulted.
+  3. The deadline argument explicitly includes the saturated-neighbor case.
+  4. In the boundary reduction, when t > 1-r both t and s are decreased.
+  5. Interpolation preserves r=1-s rather than rounding them independently.
+  6. Off-domain corners are covered by i<=j+1 and j+ell>=n-1.
+  7. Interpolation losses are deducted before the numerical ratio is stated.
+  8. The algorithm uses exact real arithmetic. Finite-precision online
+     implementation and bit-complexity bounds have not been established.
+
+Novelty statement
+-----------------
+The paper explicitly credits the existing history-based eager water-filling
+framework. It does not claim a first crossing of 0.6.
+The original numerical solution behind the 2022 preprint's ">0.6" statement
+and the EC 2024 publisher text still require comparison before a historical
+record claim would be warranted.
+
+Sources directly supporting the comparison:
+  https://arxiv.org/html/2202.02948v2
+  https://arxiv.org/html/2607.23415v1
+  https://arxiv.org/html/2407.05381
+  https://sigecom.org/proceedings24.html
+
+Verification already recorded in the artifact:
+  Integer verifier: PASS, including optimized Python.
+  Separate rational verifier: PASS, including optimized Python.
+  6400 Bernstein cells: PASS without subdivision.
+  5604741 original feasible grid quadruples: PASS.
+  8 negative controls: all rejected for the expected reason.
+  Small-grid optional discovery execution: PASS; this is not a new n=80 run.
+
+This review guide does not replace the mathematical proof. The draft has not
+received external peer review or formal verification.
